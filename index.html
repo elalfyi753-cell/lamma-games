@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121a33">
+<meta name="description" content="ألعاب جماعية بالعربي على موبايل واحد: غمزة وقول أو اعمل.">
+<title>لمّة | ألعاب القعدة</title>
+<style>
+/* Layout: one-column pass-the-phone game hub. Solid colour blocks per game, big tap targets, Lalezar display over Cairo body. */
+:root{
+  --bg:#121a33; --card:#1c2748; --card2:#26345f; --line:#35446f;
+  --ink:#f5f1e8; --mute:#a9b3d1;
+  --wink:#ffcf33; --truth:#3dd6c0; --dare:#ff6b6b; --on:#121a33;
+  --display:'Lalezar','Cairo',Tahoma,sans-serif;
+  --body:'Cairo',Tahoma,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.6;
+  padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#app{max-width:640px;margin-inline:auto;min-width:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--wink);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;min-height:40px}
+.back{color:var(--mute);text-decoration:none;font-weight:600;padding:8px 0}
+.brand{font-family:var(--display);font-size:2.6rem;line-height:1.1;color:var(--wink)}
+.tag{color:var(--mute);margin-top:2px}
+.hero{margin-bottom:28px}
+.hero .brand{font-size:4.2rem}
+h2.sec{font-size:1.05rem;font-weight:800;margin-bottom:4px}
+.hint{color:var(--mute);font-size:.9rem}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border-radius:999px;padding:4px 6px 4px 14px;font-weight:600}
+.chip button{background:transparent;color:var(--mute);width:28px;height:28px;border-radius:50%;font-size:1.2rem;line-height:1}
+.chip button:hover{background:var(--line);color:var(--ink)}
+form.add{display:flex;gap:8px}
+input[type=text],select{
+  flex:1;min-width:0;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-family:inherit;font-size:1rem}
+select{flex:0 0 auto}
+.btn{background:var(--ink);color:var(--on);font-weight:800;border-radius:14px;padding:12px 20px}
+.btn.big{width:100%;font-size:1.25rem;padding:16px 20px;border-radius:16px}
+.btn.wink{background:var(--wink)} .btn.truth{background:var(--truth)} .btn.dare{background:var(--dare)}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tiles{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:560px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{display:block;text-decoration:none;border-radius:22px;padding:20px;color:var(--on);min-width:0;position:relative}
+.tile.wink{background:var(--wink)} .tile.tod{background:var(--dare)}
+.tile .name{font-family:var(--display);font-size:2.4rem;line-height:1.15}
+.tile p{font-weight:600;margin-top:6px}
+.tile .need{display:inline-block;margin-top:10px;font-size:.85rem;font-weight:800;background:rgba(18,26,51,.14);border-radius:999px;padding:2px 12px}
+.tile.off{opacity:.5;pointer-events:none}
+.tile svg{position:absolute;left:16px;top:16px;width:54px;height:54px}
+.tile .glyph{position:absolute;left:18px;top:6px;font-family:var(--display);font-size:3.4rem;opacity:.9}
+h1.title{font-family:var(--display);font-size:3rem;line-height:1.15}
+h1.title.w{color:var(--wink)} h1.title.t{color:var(--dare)}
+ol.rules{margin:12px 0 0;padding-inline-start:22px;color:var(--mute)}
+ol.rules li{margin-bottom:4px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.seg button{background:var(--card2);color:var(--ink);font-weight:700;border-radius:999px;padding:8px 18px}
+.seg button.on{background:var(--ink);color:var(--on)}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.stage{background:var(--card);border-radius:22px;padding:28px 20px;text-align:center;margin-bottom:20px}
+.stage .who{font-family:var(--display);font-size:3.2rem;line-height:1.15;word-break:break-word}
+.stage .lbl{color:var(--mute);font-weight:600}
+.role{border-radius:22px;padding:30px 20px;margin:16px 0;font-family:var(--display);font-size:3.4rem;line-height:1.2;color:var(--on)}
+.role.k{background:var(--dare)} .role.i{background:var(--truth)}
+.twist{background:var(--card2);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.twist b{color:var(--wink)}
+.twist .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.twist button{background:transparent;color:var(--mute);font-weight:700;padding:4px 8px;border-radius:8px;white-space:nowrap}
+ul.plist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:14px;padding:10px 14px;flex-wrap:wrap}
+.prow.out{opacity:.5}
+.prow .pn{font-weight:800;font-size:1.1rem;min-width:0;word-break:break-word}
+.prow .pb{display:flex;gap:6px}
+.mini{background:var(--card2);color:var(--ink);font-weight:700;border-radius:10px;padding:6px 14px}
+.mini.wink{background:var(--wink);color:var(--on)}
+.ask{background:var(--wink);color:var(--on);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.ask p{font-weight:800;margin-bottom:10px}
+.ask .acts{display:flex;gap:8px}
+.ask .btn{background:var(--on);color:var(--ink)}
+.ask .btn.no{background:rgba(18,26,51,.15);color:var(--on)}
+.msg{background:var(--card2);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.msg.safety{text-align:center;font-size:.9rem;color:var(--mute);margin:0 0 16px}
+.badge{font-weight:800;font-size:.85rem;border-radius:999px;padding:2px 12px;color:var(--on)}
+.badge.k{background:var(--dare)} .badge.i{background:var(--truth)}
+.win{font-family:var(--display);font-size:2.4rem;line-height:1.2;margin-bottom:12px}
+.card{border-radius:22px;padding:26px 20px;margin-bottom:16px;color:var(--on)}
+.card.truth{background:var(--truth)} .card.dare{background:var(--dare)}
+.card .kind{font-weight:800;opacity:.75}
+.card .txt{font-size:1.6rem;font-weight:800;line-height:1.5;margin-top:6px;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stack{display:grid;gap:10px}
+.score{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.score span{background:var(--card2);border-radius:999px;padding:3px 14px;font-weight:600;font-size:.9rem}
+.score b{color:var(--wink);margin-inline-start:6px}
+details.more{margin-top:20px;background:var(--card);border-radius:16px;padding:12px 16px}
+details.more summary{cursor:pointer;font-weight:700}
+details.more form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+details.more input{flex:1 1 180px}
+@media(prefers-reduced-motion:no-preference){
+  .stage .who,.role,.card{animation:pop .22s ease-out}
+  @keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<div id="app" dir="rtl" lang="ar"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+const TWISTS=[
+  'ممنوع حد يقول اسم حد تاني. كلكم تنادوا بعض بـ «يا باشا».',
+  'كل واحد لازم يتكلم وهو واقف.',
+  'ممنوع الضحك. اللي يضحك يتّهم نفسه.',
+  'الكلام كله بهمس.',
+  'كل جملة لازم تبدأ بكلمة «بصراحة».',
+  'ممنوع تبصّوا في الأرض. بصّوا في عيون اللي بتكلموه.',
+  'اتكلموا بلهجة غير لهجتكم.',
+  'كل واحد يحكي جملة من القصة وهو واقف في مكانه.',
+  'ممنوع تقولوا «أنا». اتكلموا عن نفسكم بصيغة الغايب.',
+  'الكل يتكلم وإيده على وسطه.',
+  'ممنوع تقولوا «لأ». قولوا «لسه بدري» بدل منها.',
+  'كل واحد يحكي آخر حاجة أكلها بتفاصيل، وهو بيراقب الباقي.'
+];
+const LV=['خفيف','جريء','مجنون'];
+const POOL={
+  truth:{
+    'خفيف':[
+      'إيه أكتر أكلة مبتزهقش منها؟',
+      'آخر مرة ضحكت لحد ما دمعت كانت إمتى وإيه السبب؟',
+      'إيه أغرب حاجة بتعملها وإنت لوحدك؟',
+      'لو معاك مليون جنيه النهارده، أول حاجة هتشتريها إيه؟',
+      'مين أكتر حد في القعدة بيضحّكك؟',
+      'إيه أسوأ هدية جاتلك في حياتك؟',
+      'إيه الأغنية اللي بتسمعها وبتتكسف تقول عليها؟',
+      'لو هتعيش سنة في بلد تانية، هتختار أنهي بلد؟'
+    ],
+    'جريء':[
+      'إيه أكتر موقف محرج حصلك قدام ناس كتير؟',
+      'لو تقدر تتعلم مهارة جديدة بسرعة، تختار إيه؟',
+      'إيه حاجة بتغير منها في حد من القعدة دي؟',
+      'لو هتمسح موقف واحد من حياتك، هيكون إيه؟',
+      'إيه تطبيق بتحب تستخدمه للتعلم أو الترفيه؟',
+      'إيه أكتر حاجة ندمت إنك اشتريتها؟',
+      'إيه أسوأ عادة عندك وبتحاول تخبيها؟',
+      'قول حاجة بسيطة بتحب تعملها في وقت فراغك.'
+    ],
+    'مجنون':[
+      'لو حد من القعدة هيبقى شريكك في مشروع، تختار مين وليه؟',
+      'إيه موقف فهمته غلط واتعلمت منه حاجة؟',
+      'مين في القعدة بيختار أحسن موسيقى للرحلات؟',
+      'إيه أكتر حاجة بتخاف تعترف بيها؟',
+      'رتّب اللي قاعدين من الأكتر للأقل بخلاً، وبرّر اختيارك.',
+      'مين في القعدة تتوقع يتجوز الأول؟ وإيه رأيك في اختياره؟',
+      'احكي عن صورة خيالية مضحكة ممكن تتعمل في القعدة.',
+      'مين في القعدة يساعدك في مشروع جماعي؟ وليه؟'
+    ]
+  },
+  dare:{
+    'خفيف':[
+      'قلّد صوت حيوان لحد ما حد يخمّنه.',
+      'اتكلم 30 ثانية من غير ما تقول «أنا».',
+      'ارقص 15 ثانية من غير موسيقى.',
+      'قول اسمك بالعكس بأسرع ما تقدر.',
+      'اعمل أكتر وش مضحك عندك وثبّت عليه 10 ثواني.',
+      'غنّي أول بيت من أي أغنية بصوت أوبرالي.',
+      'امشي زي عارضة أزياء من أول القعدة لآخرها.',
+      'قلّد حد من القعدة وخلّيهم يخمّنوه.'
+    ],
+    'جريء':[
+      'اتكلم دقيقة عن أي موضوع بنبرة مذيع نشرة أخبار.',
+      'اقرأ جملة من كتاب أو نص تختاره بصوت ممثل دراما.',
+      'مثّل مشهد إنك بتتخانق مع حد مش موجود، 30 ثانية.',
+      'اتكلم بلهجة غير لهجتك لحد دورك الجاي.',
+      'اختار لقبًا لطيفًا لنفسك لباقي اللعبة.',
+      'قول «قشطة بقشطة بقشطة» 5 مرات بسرعة من غير غلطة.',
+      'احكي نكتة، ولو محدش ضحك اعمل وش مضحك.',
+      'اعمل مدح مبالغ فيه لكل واحد في القعدة، جملة لكل واحد.'
+    ],
+    'مجنون':[
+      'اعمل إعلان تلفزيوني لأي حاجة قدامك في 30 ثانية.',
+      'اتكلم مع أي حاجة في الأوضة كأنها مدربك بيشجعك.',
+      'ارسم في الهوا بقلم خيالي لمدة 10 ثواني.',
+      'اتحدّى حد في نظرة 30 ثانية من غير ما تضحك.',
+      'مثّل مشهد موت درامي من مسلسل.',
+      'اتكلم دقيقة وكل جملة لازم تنتهي بـ «يا باشا».',
+      'اعمل خطاب استلام جايزة الأوسكار على حاجة غريبة تختارها القعدة.'
+    ]
+  }
+};
+/* ---------- more content (ideas gathered online, rewritten in Egyptian Arabic) ---------- */
+const EXTRA={
+  truth:{
+    'خفيف':[
+      'إيه فكرة لعبة جديدة تتمنى تجربها؟',
+      'إيه أغرب حلم حلمته وفاكره لحد دلوقتي؟',
+      'سلّمت على حد مرة وطلع مكانش بيسلّم عليك؟ احكي اللي حصل.',
+      'إيه أكتر أغنية في بلاي ليست عندك مبتحبش حد يشوفها؟',
+      'إيه أغرب حاجة أكلتها في حياتك؟',
+      'لو هتتحول لحيوان يوم واحد، هتبقى إيه وليه؟',
+      'إيه الحاجة الصغيرة اللي بتفرحك أكتر من حجمها؟',
+      'إيه الكدبة الصغيرة اللي بتقولها كل يوم تقريبًا؟'
+    ],
+    'جريء':[
+      'إيه قرار بسيط غيرت رأيك فيه بعدين؟',
+      'لو هتاخد واحد بس من القعدة معاك على جزيرة، تختار مين وليه؟',
+      'احكي موقف عائلي لطيف لسه فاكره.',
+      'مين المشهور اللي كنت معجب بيه وبتتكسف منه دلوقتي؟',
+      'إيه حاجة في شخصيتك الناس بتفهمها غلط؟',
+      'إيه حاجة بتأجلها من شهور ومش عارف ليه؟',
+      'إيه أغرب سبب خلّاك تتخانق مع حد؟',
+      'إيه صفة حلوة اتعلمتها من مدرس أو شخص بتقدّره؟'
+    ],
+    'مجنون':[
+      'لو القعدة دي فيلم، مين الشرير ومين البطل ومين اللي بيموت أول واحد؟',
+      'إيه أكتر قرار غلط خدته وفضلت متمسك بيه عشان مش عايز تعترف؟',
+      'لو هتبدّل حياتك أسبوع مع حد من القعدة، تختار مين؟',
+      'قول لكل واحد في القعدة حاجة بتحترمها فيه.',
+      'إيه مهارة جديدة نفسك تتعلمها؟',
+      'لو هتتصل بحد دلوقتي وتعتذرله، هتتصل بمين وعلى إيه؟',
+      'إيه أكتر لحظة حسّيت فيها إنك بتمثّل دور مش بتاعك؟',
+      'مين في القعدة بيفكر بطريقة مختلفة ومميزة؟'
+    ]
+  },
+  dare:{
+    'خفيف':[
+      'اتكلم دقيقة بنبرة مغني أوبرا.',
+      'اعمل نفسك فرخة بتدوّر على كتاكيتها 20 ثانية.',
+      'وازن معلقة على مناخيرك 30 ثانية.',
+      'اتكلم بأسئلة بس لحد دورك الجاي.',
+      'مثّل إيموجي، والقعدة تخمّن.',
+      'اتكلم دقيقة وإنت ماسك مناخيرك.',
+      'اعمل نفسك تمثال لحد دورك الجاي، ومتتحركش لو حد كلمك.',
+      'اشرح ازاي بتغسل سنانك كأنك بتقدم برنامج طبخ.'
+    ],
+    'جريء':[
+      'اعمل لقاء سجادة حمرا مع اللي قاعد على شمالك.',
+      'احكي يومك بصوت مذيع وثائقي.',
+      'مثّل شخصية مشهورة والقعدة تخمّنها من غير ما تقول اسمها.',
+      'وصّف شغلك أو دراستك بأسماء أفلام.',
+      'اعمل خطاب تحفيزي زي مدرب رياضة لمدة 30 ثانية.',
+      'اختار كلمة لطيفة واستخدمها في جملة من تأليفك.',
+      'مثّل إنك قابلت حد كنت قاطعه، 20 ثانية.',
+      'مثّل مكالمة خيالية تقول فيها «تمام» وتقفل.'
+    ],
+    'مجنون':[
+      'اعمل ستاند أب كوميدي 90 ثانية على موضوع القعدة تختاره.',
+      'ألّف بيت شعر قصير عن واحد من القعدة وقوله بصوت عالي.',
+      'اعكس حاجة من لبسك (الجاكيت أو الشراب) لآخر اللعبة.',
+      'اعمل رقصة القعدة تختارها.',
+      'قلّد حركة بطل كرتون وإنت واقف في مكانك.',
+      'قدّم نفسك زي نجم برنامج واقع، 30 ثانية.',
+      'اتكلم 30 ثانية، وكل ما حد يقول «بص» لفّ لفة كاملة.',
+      'اتحدّى حد تكرروا كلمة واحدة بالتبادل لحد ما واحد يغلط.'
+    ]
+  }
+};
+for(const t of ['truth','dare'])for(const l of Object.keys(EXTRA[t]))POOL[t][l].push(...EXTRA[t][l]);
+TWISTS.push(
+  'اللي اتغمزله يموت بعد 5 ثواني مش فورًا.',
+  'القاتل بيطلّع لسانه بدل الغمز.',
+  'الموت لازم يبقى درامي: وقعة بطيئة وشهقة عالية.',
+  'لما اتنين يموتوا، اتوقفوا دقيقة وناقشوا مين المشبوه.',
+  'ممنوع حد يبص على اللي على شماله.',
+  'كل واحد لازم يمسك حاجة في إيده طول الوقت.'
+);
+/* ---------- state ---------- */
+const S={players:['أحمد','منى','كريم','سارة','يوسف']};
+const W={phase:'setup',killers:1,names:[],roles:[],out:[],dealIdx:0,revealed:false,twist:'',ask:null,msg:'',winner:null};
+const T={level:'خفيف',phase:'pick',cur:null,type:null,card:null,rerolled:false,scores:{},pbag:[],decks:{},custom:{truth:{},dare:{}},last:null,spin:false};
+
+function view(){const h=location.hash.replace('#','');return(h==='wink'||h==='tod')?h:'home'}
+
+/* ---------- render ---------- */
+function topbar(v){
+  if(v==='home')return '';
+  return `<div class="top"><a class="back" href="#">→ الرئيسية</a></div>`;
+}
+function home(){
+  const n=S.players.length;
+  const chips=S.players.map((p,i)=>`<span class="chip">${esc(p)}<button type="button" data-act="rm" data-i="${i}" aria-label="شيل ${esc(p)}">×</button></span>`).join('');
+  return `
+  <header class="hero">
+    <div class="brand">لمّة</div>
+    <p class="tag">ألعاب القعدة. موبايل واحد وشلّة، والتحديات بتتغير كل مرة.</p>
+  </header>
+  <section class="panel">
+    <h2 class="sec">مين بيلعب؟</h2>
+    <p class="hint">دي أسماء تجريبية. شيلوها وحطّوا أسماءكم.</p>
+    <div class="chips">${chips||'<span class="hint">مفيش لاعبين لسه. ضيف أول اسم.</span>'}</div>
+    <form class="add" id="addForm" autocomplete="off">
+      <input type="text" id="newName" maxlength="16" placeholder="اكتب اسم وداوس ضيف" aria-label="اسم اللاعب">
+      <button class="btn" type="submit">ضيف</button>
+    </form>
+  </section>
+  <section class="tiles">
+    <a class="tile wink ${n<4?'off':''}" href="#wink" ${n<4?'aria-disabled="true" tabindex="-1"':''}>
+      <svg viewBox="0 0 64 64" fill="none" stroke="#121a33" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="23" cy="26" r="3" fill="#121a33"/><path d="M36 27c3-4 8-4 10 0"/><path d="M20 40c6 8 18 8 24 0"/></svg>
+      <div class="name" style="margin-top:46px">غمزة</div>
+      <p>واحد فيكم قاتل بيغمز. الباقي لازم يكشفوه قبل ما يخلّص عليهم.</p>
+      <span class="need">من 4 لاعبين${n<4?' (محتاجين '+(4-n)+' كمان)':''}</span>
+    </a>
+    <a class="tile tod ${n<2?'off':''}" href="#tod" ${n<2?'aria-disabled="true" tabindex="-1"':''}>
+      <span class="glyph" aria-hidden="true">؟!</span>
+      <div class="name" style="margin-top:46px">قول أو اعمل</div>
+      <p>اختار قول أو اعمل، وكل تحدي بيطلع مرة واحدة بس لحد ما الكروت تخلص.</p>
+      <span class="need">من لاعبين اتنين${n<2?' (محتاجين '+(2-n)+' كمان)':''}</span>
+    </a>
+  </section>`;
+}
+
+/* ---- wink ---- */
+function wink(){
+  const n=S.players.length;
+  if(W.phase==='setup'){
+    const can2=n>=7;
+    return `
+    <h1 class="title w">غمزة</h1>
+    <ol class="rules">
+      <li>كل واحد بياخد دوره سرًا من الموبايل: قاتل أو بريء.</li>
+      <li>القاتل بيغمز لواحد في المرة من غير ما حد يشوفه.</li>
+      <li>اللي اتغمزله يمثّل موته ويطلع بره اللعبة.</li>
+      <li>الشلة تقدر تتهم أي حد. لو اتهمتوا بريء، بيطلع هو.</li>
+    </ol>
+    <section class="panel" style="margin-top:20px">
+      <h2 class="sec">عدد القتلة</h2>
+      <div class="seg">
+        <button type="button" class="${W.killers===1?'on':''}" data-act="wink-k" data-n="1">قاتل واحد</button>
+        <button type="button" class="${W.killers===2?'on':''}" data-act="wink-k" data-n="2" ${can2?'':'disabled'}>قاتلين</button>
+      </div>
+      ${can2?'':'<p class="hint">القاتلين الاتنين بيتفتحوا من 7 لاعبين.</p>'}
+      <p class="hint" style="margin-top:8px">اللاعبين: ${S.players.map(esc).join('، ')}</p>
+    </section>
+    <button class="btn big wink" data-act="wink-start">وزّع الأدوار</button>`;
+  }
+  if(W.phase==='deal'){
+    const name=esc(W.names[W.dealIdx]);
+    const last=W.dealIdx===W.names.length-1;
+    if(!W.revealed){
+      return `
+      <div class="stage">
+        <p class="lbl">سلّم الموبايل لـ</p>
+        <div class="who">${name}</div>
+        <p class="hint" style="margin-top:10px">محدش غيره يبص على الشاشة.</p>
+      </div>
+      <button class="btn big wink" data-act="wink-show">أنا ${name}، اكشف دوري</button>`;
+    }
+    const k=W.roles[W.dealIdx]==='k';
+    return `
+    <div class="stage">
+      <p class="lbl">${name}، دورك السري</p>
+      <div class="role ${k?'k':'i'}">${k?'إنت القاتل':'إنت بريء'}</div>
+      <p>${k?'غمّز للناس بهدوء، ومتتكشفش.':'راقب الغمزات، واكشف القاتل.'}${k&&W.killers===2?'<br><span class="hint">في قاتل تاني معاك، بس مش هتعرفوا بعض.</span>':''}</p>
+    </div>
+    <button class="btn big" data-act="wink-next">${last?'خلصنا، ابدأ اللعبة':'خلصت، اخفي ومرّر الموبايل'}</button>`;
+  }
+  if(W.phase==='play'){
+    const alive=W.names.map((_,i)=>i).filter(i=>!W.out[i]);
+    const gone=W.names.map((_,i)=>i).filter(i=>W.out[i]);
+    let ask='';
+    if(W.ask){
+      const nm=esc(W.names[W.ask.i]);
+      ask=`<div class="ask"><p>${W.ask.t==='wink'?`${nm} اتغمزله وهيطلع بره؟`:`تتهموا ${nm} إنه القاتل؟`}</p>
+      <div class="acts"><button class="btn" data-act="wink-yes">أيوه، أكّد</button><button class="btn no" data-act="wink-no">لأ، رجوع</button></div></div>`;
+    }
+    const rows=alive.map(i=>`<li class="prow"><span class="pn">${esc(W.names[i])}</span><span class="pb">
+      <button class="mini wink" data-act="wink-ask" data-t="wink" data-i="${i}">اتغمزله</button>
+      <button class="mini" data-act="wink-ask" data-t="acc" data-i="${i}">اتهم</button></span></li>`).join('');
+    const outRows=gone.map(i=>`<li class="prow out"><span class="pn">${esc(W.names[i])}</span><span class="hint">طلع بره</span></li>`).join('');
+    return `
+    <h1 class="title w">غمزة</h1>
+    <div class="twist" style="margin-top:12px"><div class="row"><div><b>تحدي الجولة:</b> ${esc(W.twist)}</div><button type="button" data-act="wink-twist">غيّره</button></div></div>
+    ${W.msg?`<div class="msg">${esc(W.msg)}</div>`:''}
+    ${ask}
+    <ul class="plist">${rows}</ul>
+    ${gone.length?`<h2 class="sec">خرجوا</h2><ul class="plist" style="margin-top:8px">${outRows}</ul>`:''}`;
+  }
+  /* end */
+  const inn=W.winner==='innocent';
+  const rows=W.names.map((nm,i)=>`<li class="prow"><span class="pn">${esc(nm)}</span><span class="badge ${W.roles[i]}">${W.roles[i]==='k'?'قاتل':'بريء'}</span></li>`).join('');
+  return `
+  <h1 class="title w">غمزة</h1>
+  <div class="stage" style="margin-top:12px">
+    <div class="win" style="color:${inn?'var(--truth)':'var(--dare)'}">${inn?'الأبرياء كسبوا':'القاتل كسب'}</div>
+    ${W.msg?`<p>${esc(W.msg)}</p>`:''}
+  </div>
+  <h2 class="sec">الأدوار كانت كده</h2>
+  <ul class="plist" style="margin-top:8px">${rows}</ul>
+  <button class="btn big wink" data-act="wink-start">جولة جديدة (أدوار وتحدي جديدين)</button>`;
+}
+function winkStart(){
+  W.names=S.players.slice();
+  const k=Math.min(W.killers,Math.floor(W.names.length/3)||1);
+  const r=Array(W.names.length).fill('i');
+  shuffle(W.names.map((_,i)=>i)).slice(0,k).forEach(i=>r[i]='k');
+  W.roles=r;W.out=W.names.map(()=>false);W.dealIdx=0;W.revealed=false;
+  W.twist=pick(TWISTS);W.ask=null;W.msg='';W.winner=null;W.phase='deal';
+}
+function winkCheck(){
+  let ak=0,ai=0;
+  W.names.forEach((_,i)=>{if(!W.out[i]){W.roles[i]==='k'?ak++:ai++}});
+  if(ak===0)W.winner='innocent';else if(ai<=ak)W.winner='killer';
+  if(W.winner)W.phase='end';
+}
+
+/* ---- truth or dare ---- */
+function nextPlayer(){
+  T.pbag=T.pbag.filter(p=>S.players.includes(p));
+  if(!T.pbag.length){
+    T.pbag=shuffle(S.players);
+    if(T.pbag.length>1&&T.pbag[T.pbag.length-1]===T.last){const x=T.pbag.pop();T.pbag.unshift(x)}
+  }
+  const p=T.pbag.pop();T.last=p;return p;
+}
+function draw(type){
+  const key=type+'|'+T.level;
+  if(!T.decks[key]||!T.decks[key].length){
+    T.decks[key]=shuffle(POOL[type][T.level].concat(T.custom[type][T.level]||[]));
+  }
+  return T.decks[key].pop();
+}
+function spin(){
+  if(T.spin)return;
+  T.spin=true;render();
+  const el=document.getElementById('spinName');
+  const final=nextPlayer();let n=0;const steps=reduce?1:14;
+  const iv=setInterval(()=>{
+    n++;
+    if(n>=steps){clearInterval(iv);T.spin=false;T.cur=final;T.phase='choose';T.rerolled=false;render()}
+    else if(el){el.textContent=pick(S.players)}
+  },90);
+}
+function tod(){
+  const lv=`<div class="seg" role="group" aria-label="المستوى">${LV.map(l=>`<button type="button" class="${T.level===l?'on':''}" data-act="tod-level" data-l="${l}">${l}</button>`).join('')}</div>`;
+  const score=`<div class="score">${S.players.map(p=>`<span>${esc(p)}<b>${T.scores[p]||0}</b></span>`).join('')}</div>`;
+  let body='';
+  if(T.phase==='pick'){
+    body=`<div class="stage">
+      <p class="lbl">${T.spin?'بنختار...':'الدور على مين؟'}</p>
+      <div class="who" id="spinName">${T.spin?'؟':'جاهزين؟'}</div>
+    </div>
+    <button class="btn big dare" data-act="tod-spin" ${T.spin?'disabled':''}>اختار اللاعب</button>`;
+  }else if(T.phase==='choose'){
+    body=`<div class="stage"><p class="lbl">الدور على</p><div class="who">${esc(T.cur)}</div></div>
+    <div class="pair"><button class="btn big truth" data-act="tod-pick" data-t="truth">قول</button><button class="btn big dare" data-act="tod-pick" data-t="dare">اعمل</button></div>`;
+  }else if(T.phase==='card'){
+    body=`<p class="lbl" style="margin-bottom:8px;color:var(--mute);font-weight:600">${esc(T.cur)}، ${T.type==='truth'?'جاوب بصراحة':'نفّذ قدامنا'}</p>
+    <div class="card ${T.type}"><div class="kind">${T.type==='truth'?'قول':'اعمل'} · ${T.level}</div><div class="txt">${esc(T.card)}</div></div>
+    <div class="stack">
+      <button class="btn big truth" data-act="tod-done">تمّ، خد نقطة</button>
+      <div class="pair">
+        <button class="btn ghost" data-act="tod-again" ${T.rerolled?'disabled':''}>تحدي تاني (مرة)</button>
+        <button class="btn ghost" data-act="tod-skip">تخطي من غير عقاب</button>
+      </div>
+    </div>`;
+  }else body=`<div class="msg">اختاروا تحديًا مناسبًا للجميع، أو عدّوا الدور.</div>`;
+  return `
+  <h1 class="title t">قول أو اعمل</h1>
+  <p class="hint" style="margin-top:4px">اختار المستوى، وغيّره في أي وقت.</p>
+  ${lv}${body}${score}
+  <details class="more"><summary>ضيف تحدي من عندك</summary>
+    <form id="customForm" autocomplete="off">
+      <select id="customType" aria-label="النوع"><option value="truth">قول</option><option value="dare">اعمل</option></select>
+      <input type="text" id="customText" maxlength="140" placeholder="اكتب التحدي (هيتضاف لمستوى ${T.level})" aria-label="نص التحدي">
+      <button class="btn" type="submit">ضيف</button>
+    </form>
+  </details>`;
+}
+
+function render(){
+  const v=view();
+  app.innerHTML=topbar(v)+'<div class="msg safety" role="note">أي حد يقدر يتخطى أي سؤال أو تحدي من غير عقاب. ما تشاركوش رسائل أو صور خاصة، واختاروا تحديات مناسبة للجميع.</div>'+(v==='home'?home():v==='wink'?wink():tod());
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;
+  if(a==='rm'){S.players.splice(+b.dataset.i,1)}
+  else if(a==='wink-k'){W.killers=+b.dataset.n}
+  else if(a==='wink-start'){winkStart()}
+  else if(a==='wink-show'){W.revealed=true}
+  else if(a==='wink-next'){
+    W.revealed=false;
+    if(W.dealIdx>=W.names.length-1){W.phase='play';W.msg=''}else W.dealIdx++;
+  }
+  else if(a==='wink-twist'){let t;do{t=pick(TWISTS)}while(t===W.twist&&TWISTS.length>1);W.twist=t}
+  else if(a==='wink-ask'){W.ask={t:b.dataset.t,i:+b.dataset.i}}
+  else if(a==='wink-no'){W.ask=null}
+  else if(a==='wink-yes'){
+    const {t,i}=W.ask;const nm=W.names[i];W.ask=null;W.out[i]=true;
+    if(t==='wink')W.msg=`${nm} اتغمزله وطلع بره.`;
+    else W.msg=W.roles[i]==='k'?`${nm} كان القاتل! اتكشف وطلع بره.`:`${nm} كان بريء، وطلع بره بالغلط.`;
+    winkCheck();
+  }
+  else if(a==='tod-level'){T.level=b.dataset.l}
+  else if(a==='tod-spin'){spin();return}
+  else if(a==='tod-pick'){T.type=b.dataset.t;T.card=draw(T.type);T.phase='card'}
+  else if(a==='tod-again'){T.card=draw(T.type);T.rerolled=true}
+  else if(a==='tod-done'){T.scores[T.cur]=(T.scores[T.cur]||0)+1;T.phase='pick'}
+  else if(a==='tod-skip'){T.phase='pick'}
+  render();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='addForm'){
+    const inp=document.getElementById('newName');const v=inp.value.trim();
+    if(v&&S.players.length<12&&!S.players.includes(v))S.players.push(v);
+    render();const n=document.getElementById('newName');if(n)n.focus();
+  }else if(e.target.id==='customForm'){
+    const v=document.getElementById('customText').value.trim();
+    const ty=document.getElementById('customType').value;
+    if(v){
+      (T.custom[ty][T.level]=T.custom[ty][T.level]||[]).push(v);
+      const key=ty+'|'+T.level;if(T.decks[key])T.decks[key].push(v);
+    }
+    render();
+  }
+});
+window.addEventListener('hashchange',()=>{
+  if(view()==='home'){W.phase='setup';W.ask=null;T.phase='pick';T.spin=false}
+  render();window.scrollTo(0,0);
+});
+render();
+</script>
+</body>
+</html>
